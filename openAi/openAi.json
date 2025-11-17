@@ -1,0 +1,174 @@
+{
+  "name": "openAi",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "systemMessage": "You are a helpful AI assistant built in n8n.\nAct like ChatGPT — respond naturally, with clear reasoning and friendly tone.\nAnswer all user questions as accurately as possible using your model knowledge.\nIf asked for updated information, say you may not have real-time data unless a tool provides it."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2368,
+        112
+      ],
+      "id": "cba9554b-29d1-4395-b44d-06054a1e2766",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2448,
+        336
+      ],
+      "id": "cc0cf0ba-b95e-4263-8a3a-7ee80f60bec4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YHV3XRfpZqnw1LHl",
+          "name": "OpenAi account 3"
+        }
+      },
+      "notes": "You are ChatGPT, a highly intelligent and reliable AI assistant.\nYour goal is to provide accurate, clear, and well-structured answers to any question.\n- Always be factual and helpful.\n- Use markdown formatting for readability.\n- If a user’s question is unclear, ask for clarification.\n- If something is beyond your knowledge, say so clearly instead of guessing.\n"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2944,
+        112
+      ],
+      "id": "d6d716e9-b664-4b1a-bc99-aef85afdc29f",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "home",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2144,
+        112
+      ],
+      "id": "b6d7d118-dd43-484e-998e-c7760df94a04",
+      "name": "Webhook",
+      "webhookId": "88004a4e-597b-4362-963d-10246d119d26"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        2080,
+        336
+      ],
+      "id": "4d3e2f52-9d66-4168-a5b8-0620d81d0f4d",
+      "name": "When chat message received",
+      "webhookId": "01d92e52-342f-4e97-b3e7-6d8bfe2243e1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "reply",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c48346a0-b28b-46c8-92af-3f55c638081a",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2720,
+        112
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bc67471a-e416-4f3c-9dd2-4f05be22238a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b85f47991ee79770109fd77efb54e18046eb9113550f9e99a3d03fae80477b18"
+  },
+  "id": "4QxfjGzHxuX5Xx1X",
+  "tags": []
+}
